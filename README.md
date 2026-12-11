@@ -29,3 +29,7 @@ Site estático em um único `index.html`, sem build nem dependências:
 ## Publicação
 
 Hospedado na Vercel e ligado a este repositório. Cada `git push` na branch `main` publica o site sozinho.
+
+## Como editar
+
+Abra o arquivo aqui no GitHub, clique no lapis, mude o texto e clique em Commit changes. A Vercel publica o site sozinha em poucos segundos.
