@@ -283,22 +283,8 @@
   #sphere .chip.is-hover { border-color: var(--orange); color: var(--orange); box-shadow: 0 0 24px rgba(255,173,54,.45); }
   #sphere .chip::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px;
     vertical-align: 1px; background: var(--dot, #fff); box-shadow: 0 0 6px var(--dot, #fff); }
-  #sphere .chip.is-cat { border-color: var(--dot); color: #fff; box-shadow: 0 0 18px color-mix(in srgb, var(--dot) 55%, transparent); }
   .sphere-hint { color: var(--lav-400); margin-top: 10px; text-align: center; }
   @media (max-width: 600px) { #sphere { height: 380px; } #sphere .chip { font-size: .78rem; padding: 5px 9px 5px 8px; } #sphere .chip::before { width: 6px; height: 6px; margin-right: 5px; } }
-  /* legenda do mapa: filtra as tecnologias por categoria */
-  .sphere-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
-  .sphere-legend button {
-    display: inline-flex; align-items: center; gap: 8px; padding: 8px 13px; border-radius: 999px; cursor: pointer;
-    font: 600 .86rem/1 "Albert Sans", system-ui, sans-serif; color: var(--lav-200, #ddd6ff);
-    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12);
-    -webkit-text-stroke: 0; text-shadow: none; transition: background .2s, border-color .2s, color .2s;
-  }
-  .sphere-legend button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 8px var(--dot); }
-  .sphere-legend button span { opacity: .55; font-weight: 700; }
-  .sphere-legend button:hover { background: rgba(255,255,255,.1); }
-  .sphere-legend button[aria-pressed="true"] { color: #fff; border-color: var(--dot); background: color-mix(in srgb, var(--dot) 18%, transparent); }
-  .sphere-legend button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
   .side h3 { font: 700 2rem/1 var(--font-condensed); text-transform: uppercase; }
   .side ul { list-style: none; margin-top: 18px; display: grid; gap: 12px; }
   .side li { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px 20px; font-size: .98rem; line-height: 1.4; color: var(--lav-300); transition: border-color .4s, transform .6s var(--ease-out); }
@@ -781,8 +767,7 @@
       <div id="sphere" tabindex="0" role="img" aria-label="Planeta de tecnologias. Use as setas para girar.">
         <div class="core"></div><div class="ring"></div><div class="ring r2"></div><canvas class="planet" aria-hidden="true"></canvas>
       </div>
-      <div class="sphere-legend" role="group" aria-label="Marcar tecnologias por categoria"></div>
-      <div class="label sphere-hint">Arraste para girar · clique numa categoria para marcar no planeta</div>
+      <div class="label sphere-hint">Arraste e solte para girar · setas no teclado</div>
     </div>
     <div class="side reveal">
       <h3>Projetos paralelos</h3>
@@ -1221,22 +1206,6 @@
     return { el, cat, bx: Math.cos(th) * rad, by: y, bz: Math.sin(th) * rad };
   });
 
-  // legenda: marca no planeta as tecnologias de uma categoria
-  let activeCat = null;
-  const legend = document.querySelector('.sphere-legend');
-  Object.entries(CATS).forEach(([key, c]) => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.style.setProperty('--dot', c.cor);
-    b.innerHTML = `${c.nome} <span>${techs.filter((x) => x[1] === key).length}</span>`;
-    b.addEventListener('click', () => {
-      activeCat = activeCat === key ? null : key;
-      legend.querySelectorAll('button').forEach((o) => o.setAttribute('aria-pressed', String(o === b && activeCat === key)));
-      pts.forEach((p) => p.el.classList.toggle('is-cat', p.cat === activeCat));
-      renderSphere(); startSphere();
-    });
-    legend.appendChild(b);
-  });
-
   /* ---------- Planeta: ilhas, praias, cidades e relevo (mapa estilizado, gerado no navegador) ---------- */
   const planet = sphere.querySelector('.planet');
   const pctx = planet.getContext('2d');
@@ -1457,7 +1426,6 @@
       const scale = persp * 0.82 * (isHover ? 1.18 : 1);
       let opacity = 0.22 + depth * 0.78;
       if (hovered && !isHover) opacity *= 0.5;
-      if (activeCat && p.cat !== activeCat) opacity *= 0.2;
       const blur = z < -0.1 ? (-z - 0.1) * 2.2 : 0;     // profundidade de campo
       p.el.style.transform = `translate3d(${(x * R * persp).toFixed(2)}px, ${(y * R * persp).toFixed(2)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(4)})`;
       p.el.style.opacity = opacity.toFixed(3);
