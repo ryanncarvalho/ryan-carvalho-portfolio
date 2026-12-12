@@ -419,13 +419,119 @@
   .btn:active, .pill:active, .icon-btn:active { transform: translate(2px, 3px); box-shadow: 1px 1px 0 var(--roxo); }
   .btn:focus-visible, .pill:focus-visible, .icon-btn:focus-visible { outline: 3px solid #FFC15C; outline-offset: 3px; }
   .badge { font-size: .72rem; padding: 5px 10px; border-width: 2px; box-shadow: 2px 3px 0 var(--roxo); color: var(--ink); background: linear-gradient(180deg, #FFC15C 0%, #FF5CB8 100%); }
+  /* ---------- Barra de vidro líquido com profundidade 3D ---------- */
+  #nav {
+    --rx: 0; --ry: 0; --sq: 0; --mx: 50%; --my: 0%;
+    top: 14px; left: 0; right: 0; margin: 0 auto; width: min(1180px, calc(100% - 28px)); height: 64px;
+    padding: 0 10px 0 12px; gap: 14px; border-radius: 22px; isolation: isolate;
+    background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.04) 55%, rgba(255,255,255,.08));
+    background-color: rgba(20,15,42,.30);
+    -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%);
+    border: 1px solid rgba(255,255,255,.10);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.42), inset 0 -1px 0 rgba(255,255,255,.08), inset 0 0 26px rgba(255,255,255,.05),
+      calc(var(--ry) * -0.8px) calc(6px + var(--rx) * -0.8px) 0 -1px rgba(91,42,198,.6),
+      calc(var(--ry) * -2px) calc(24px + var(--rx) * -2px) 44px -14px rgba(7,8,16,.75);
+    transform: perspective(900px) rotateX(calc(var(--rx) * 1deg)) rotateY(calc(var(--ry) * 1deg))
+               scale(calc(1 + var(--sq) * .02), calc(1 - var(--sq) * .07));
+    transform-origin: 50% 0; will-change: transform;
+    transition: height .5s var(--ease-out), top .5s var(--ease-out), background-color .5s;
+  }
+  html.lg-svg #nav { backdrop-filter: url(#liquid-glass) blur(9px) saturate(175%); }
+  #nav.solid { top: 10px; height: 58px; background-color: rgba(16,13,34,.62); }
+  /* reflexo que segue o mouse */
+  #nav::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+    background:
+      radial-gradient(260px 130px at var(--mx) var(--my), rgba(255,255,255,.26), rgba(255,255,255,0) 70%),
+      linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 48%); }
+  /* borda prismática */
+  #nav::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
+    background: linear-gradient(115deg, rgba(255,255,255,.6), rgba(255,255,255,.06) 32%, rgba(255,173,54,.38) 64%, rgba(255,92,184,.5));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); opacity: .75; }
+  #nav, #nav * { -webkit-text-stroke: 0; text-shadow: none; }
+  #nav .brand { font: 800 1.02rem/1 "Albert Sans", system-ui, sans-serif; letter-spacing: .07em; text-transform: uppercase; color: #fff;
+    display: inline-flex; align-items: center; gap: 0; }
+  #nav .brand::before { content: "RC"; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px;
+    font: 900 .82rem/1 "Albert Sans", system-ui, sans-serif; letter-spacing: 0; color: var(--ink);
+    background: linear-gradient(180deg, #FFC15C, #FF5CB8);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.65), inset 0 -2px 0 rgba(7,8,16,.18), 0 3px 0 var(--roxo); margin-right: 12px; }
+  #nav .brand span { color: #FFAD36; }
+  #nav .menu { position: relative; gap: 2px; }
+  #nav .menu > li > a, #nav .menu > li > button {
+    position: relative; z-index: 1; font: 600 .95rem/1 "Albert Sans", system-ui, sans-serif; letter-spacing: .01em;
+    color: rgba(229,221,255,.8); padding: 12px 16px; background: none; box-shadow: none; transition: color .3s; }
+  #nav .menu > li > a:hover, #nav .menu > li > button:hover, #nav .dd.open > button,
+  #nav .menu > li > a.active, #nav .menu > li > button.active { color: #fff; background: none; box-shadow: none; }
+  #nav .menu > li > a.active::after, #nav .menu > li > button.active::after { content: ""; position: absolute; left: 50%; bottom: 4px;
+    width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #FFAD36; box-shadow: 0 0 8px #FFAD36; }
+  #nav .caret { opacity: .65; }
+  /* bolha de vidro que desliza até o item */
+  #nav .menu > li.nav-blob { position: absolute; left: 0; top: 50%; height: 40px; margin-top: -20px; width: 0; opacity: 0;
+    border-radius: 999px; pointer-events: none; z-index: 0; will-change: transform, width;
+    background: linear-gradient(180deg, rgba(255,255,255,.17), rgba(255,255,255,.05));
+    border: 1px solid rgba(255,255,255,.14);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(255,255,255,.08), 0 6px 16px rgba(7,8,16,.35); }
+  #nav .dd-panel { top: calc(100% + 18px); background: rgba(18,15,38,.95); border: 1px solid rgba(255,255,255,.14); border-radius: 20px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 6px 0 -1px rgba(91,42,198,.55), 0 30px 60px rgba(7,8,16,.7); }
+  #nav .dd-panel::before { top: -20px; height: 20px; }
+  #nav .dd-panel b { font: 700 1rem/1.15 "Albert Sans", system-ui, sans-serif; text-transform: none; letter-spacing: 0; color: #fff; }
+  #nav .dd-panel small { font: 500 .84rem/1.3 "Albert Sans", system-ui, sans-serif; color: var(--lav-400); }
+  #nav .nav-right { gap: 10px; }
+  #nav .icon-btn { width: 40px; height: 40px; border: 1px solid rgba(255,255,255,.2); color: #fff; font: 800 .95rem/1 "Albert Sans", system-ui, sans-serif;
+    background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.04));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 3px 0 rgba(91,42,198,.7); }
+  #nav .icon-btn:hover { background: #0A66C2; transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 5px 0 rgba(91,42,198,.7); }
+  #nav .pill { height: 40px; display: inline-flex; align-items: center; padding: 0 20px; border: 0; border-radius: 999px;
+    font: 800 .8rem/1 "Albert Sans", system-ui, sans-serif; letter-spacing: .08em; color: var(--ink);
+    background: linear-gradient(180deg, #FFC15C, #FF5CB8);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -2px 0 rgba(7,8,16,.15), 0 3px 0 #8E2E9E, 0 10px 22px -6px rgba(255,92,184,.55); }
+  #nav .pill:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -2px 0 rgba(7,8,16,.15), 0 5px 0 #8E2E9E, 0 14px 26px -6px rgba(255,92,184,.6); }
+  #nav .pill:active, #nav .icon-btn:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 1px 0 #8E2E9E; }
+  #nav .burger { background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.04)); border: 1px solid rgba(255,255,255,.2);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.4); }
+  @media (max-width: 960px) {
+    #nav { transform: none; top: 10px; width: calc(100% - 20px); height: 60px; padding: 0 8px 0 10px; }
+    #nav.solid { height: 58px; }
+    #nav .menu { position: absolute; top: calc(100% + 10px); left: 0; right: 0; max-height: calc(100vh - 100px);
+      background: rgba(16,14,34,.96); border-radius: 22px; }
+    #nav .menu > li > a, #nav .menu > li > button { padding: 15px 16px; font-size: 1.05rem; }
+    #nav .menu > li.nav-blob { display: none; }
+    #nav .pill { display: none; }
+    #nav .menu > li > a.active::after, #nav .menu > li > button.active::after { left: 6px; top: 50%; bottom: auto; margin: -2px 0 0; }
+    #nav .dd-panel { background: none; border: 0; box-shadow: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { #nav { transform: none; } }
+
+  /* ---------- Cursor estilo jogo ---------- */
+  @media (pointer: fine) {
+    html { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='.55' y2='1'%3E%3Cstop offset='0' stop-color='%23FFF3B0'/%3E%3Cstop offset='.38' stop-color='%23FFC15C'/%3E%3Cstop offset='1' stop-color='%23FF5CB8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M3 2 L3 24 L8.6 18.8 L12.6 27 L16.6 25.2 L12.7 17.2 L20.4 16.8 Z' transform='translate%282 2%29' fill='%235B2AC6' stroke='%235B2AC6' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M3 2 L3 24 L8.6 18.8 L12.6 27 L16.6 25.2 L12.7 17.2 L20.4 16.8 Z' fill='url%28%23g%29' stroke='%23170C2E' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M3 2 L20.4 16.8 L12.7 17.2 Z' fill='%23170C2E' fill-opacity='.16'/%3E%3Cpath d='M5 6.5 L5 19.4 L9.1 15.6 Z' fill='%23FFFFFF' fill-opacity='.6'/%3E%3C/svg%3E") 3 2, auto; }
+    a, button, [role="button"], .mission, .burger, summary, label { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='.55' y2='1'%3E%3Cstop offset='0' stop-color='%23FFFFFF'/%3E%3Cstop offset='.38' stop-color='%23FFC15C'/%3E%3Cstop offset='1' stop-color='%23FF5CB8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M3 2 L3 24 L8.6 18.8 L12.6 27 L16.6 25.2 L12.7 17.2 L20.4 16.8 Z' transform='translate%282 2%29' fill='%235B2AC6' stroke='%235B2AC6' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M3 2 L3 24 L8.6 18.8 L12.6 27 L16.6 25.2 L12.7 17.2 L20.4 16.8 Z' fill='url%28%23g%29' stroke='%23170C2E' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M3 2 L20.4 16.8 L12.7 17.2 Z' fill='%23170C2E' fill-opacity='.16'/%3E%3Cpath d='M5 6.5 L5 19.4 L9.1 15.6 Z' fill='%23FFFFFF' fill-opacity='.6'/%3E%3Cpath d='M25 1.5 L28 5.5 L25 9.5 L22 5.5 Z' fill='%23FFFFFF' stroke='%23170C2E' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cpath d='M25 3.6 L26.4 5.5 L25 7.4 L23.6 5.5 Z' fill='%23FF5CB8'/%3E%3C/svg%3E") 3 2, pointer !important; }
+  }
+  .cursor-glow { position: fixed; left: 0; top: 0; width: 34px; height: 34px; border-radius: 50%; pointer-events: none; z-index: 9999;
+    opacity: 0; transition: opacity .3s; mix-blend-mode: screen; will-change: transform;
+    background: radial-gradient(circle, rgba(255,193,92,.55), rgba(255,92,184,.2) 45%, rgba(255,92,184,0) 70%); }
+  .cursor-glow.on { opacity: 1; }
+  .cursor-glow::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; border: 1.5px solid rgba(255,214,140,0);
+    transform: scale(.6); transition: border-color .25s, transform .35s var(--ease-out); }
+  .cursor-glow.hot::after { border-color: rgba(255,214,140,.75); transform: scale(1); }
+  .cursor-glow.click::after { animation: cg-ping .45s var(--ease-out); }
+  @keyframes cg-ping { from { transform: scale(.5); border-color: rgba(255,255,255,.9); } to { transform: scale(1.6); border-color: rgba(255,214,140,0); } }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <filter id="liquid-glass" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence id="lgTurb" type="fractalNoise" baseFrequency="0.008 0.03" numOctaves="2" seed="7" result="noise"/>
+    <feGaussianBlur in="noise" stdDeviation="2" result="soft"/>
+    <feDisplacementMap id="lgDisp" in="SourceGraphic" in2="soft" scale="26" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
 
 <nav id="nav">
   <a class="brand" href="#topo">Ryan<span>.</span>Carvalho</a>
   <ul class="menu" id="menu">
+    <li class="nav-blob" role="presentation" aria-hidden="true"></li>
     <li><a href="#sobre">Sobre mim</a></li>
     <li class="dd" data-section="missoes">
       <button type="button" aria-expanded="false" aria-controls="dd-cases">Cases <span class="caret" aria-hidden="true">▾</span></button>
@@ -919,6 +1025,82 @@
   };
   addEventListener('scroll', onScrollUi, { passive: true });
   onScrollUi();
+
+  /* ======================= Barra de vidro líquido + cursor estilo jogo ======================= */
+  {
+    const root = document.documentElement;
+    if (window.chrome) root.classList.add('lg-svg'); // refração do vidro só no Chrome/Edge (os outros ficam com o desfoque)
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fine = matchMedia('(pointer: fine)').matches;
+    const disp = document.getElementById('lgDisp'), turb = document.getElementById('lgTurb');
+    const menuEl = nav.querySelector('.menu'), blob = menuEl.querySelector('.nav-blob');
+    const items = [...menuEl.querySelectorAll(':scope > li:not(.nav-blob):not(.only-mobile) > a, :scope > li:not(.nav-blob):not(.only-mobile) > button')];
+    let hoverEl = null;
+    items.forEach((el) => el.addEventListener('pointerenter', () => { hoverEl = el; }));
+    menuEl.addEventListener('pointerleave', () => { hoverEl = null; });
+    const st = { rx: 0, ry: 0, trx: 0, try: 0, mx: 50, my: 0, tmx: 50, tmy: 0, v: 0, sq: 0, lastY: scrollY, bx: 0, bw: 0, bo: 0, ds: -1 };
+    addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || reduce || !desktop.matches) return;
+      const r = nav.getBoundingClientRect();
+      const cx = (e.clientX - r.left) / r.width, cy = (e.clientY - r.top) / r.height;
+      const near = Math.max(0, 1 - Math.max(0, e.clientY - r.bottom) / 280); // inclina mais com o mouse perto da barra
+      st.try = clamp((cx - 0.5) * 2, -1, 1) * 4 * near;
+      st.trx = clamp((0.5 - cy) * 2, -1, 1) * 6 * near;
+      st.tmx = clamp(cx * 100, -10, 110); st.tmy = clamp(cy * 100, -60, 160);
+    }, { passive: true });
+    root.addEventListener('mouseleave', () => { st.trx = st.try = 0; st.tmx = 50; st.tmy = 0; });
+
+    // brilho que acompanha a seta do mouse
+    let glow = null, gx = -99, gy = -99, gtx = -99, gty = -99;
+    if (fine && !reduce) {
+      glow = document.createElement('div'); glow.className = 'cursor-glow'; glow.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(glow);
+      addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        gtx = e.clientX; gty = e.clientY;
+        if (gx < -90) { gx = gtx; gy = gty; }
+        glow.classList.add('on');
+        glow.classList.toggle('hot', !!e.target.closest('a, button, [role="button"], .mission'));
+      }, { passive: true });
+      root.addEventListener('mouseleave', () => glow.classList.remove('on'));
+      addEventListener('pointerdown', () => { glow.classList.remove('click'); void glow.offsetWidth; glow.classList.add('click'); });
+    }
+
+    const ns = nav.style;
+    (function navFrame() {
+      const y = scrollY, dy = y - st.lastY; st.lastY = y;
+      st.v += (dy - st.v) * 0.25;
+      st.sq += ((reduce ? 0 : clamp(Math.abs(st.v) / 55, 0, 1)) - st.sq) * 0.12; // o vidro "escorre" com a velocidade da rolagem
+      st.rx += (st.trx - st.rx) * 0.08; st.ry += (st.try - st.ry) * 0.08;
+      st.mx += (st.tmx - st.mx) * 0.15; st.my += (st.tmy - st.my) * 0.15;
+      ns.setProperty('--rx', st.rx.toFixed(2)); ns.setProperty('--ry', st.ry.toFixed(2));
+      ns.setProperty('--mx', st.mx.toFixed(1) + '%'); ns.setProperty('--my', st.my.toFixed(1) + '%');
+      ns.setProperty('--sq', st.sq.toFixed(3));
+      const ds = Math.round(26 + st.sq * 70);
+      if (disp && ds !== st.ds) {
+        st.ds = ds; disp.setAttribute('scale', ds);
+        turb.setAttribute('baseFrequency', `${(0.008 + st.sq * 0.006).toFixed(4)} ${(0.03 - st.sq * 0.012).toFixed(4)}`);
+      }
+      // bolha: vai até o item sob o mouse ou até a seção atual, e estica no caminho
+      const target = desktop.matches ? (hoverEl || items.find((el) => el.classList.contains('active'))) : null;
+      if (target) {
+        const tx = target.parentElement.offsetLeft + target.offsetLeft, tw = target.offsetWidth;
+        if (st.bo < 0.02) { st.bx = tx; st.bw = tw; }
+        const px = st.bx;
+        st.bx += (tx - st.bx) * 0.18; st.bw += (tw - st.bw) * 0.18;
+        const stretch = Math.min(Math.abs(st.bx - px) * 1.5, 28);
+        st.bo += (1 - st.bo) * 0.2;
+        blob.style.transform = `translateX(${(st.bx - stretch / 2).toFixed(1)}px)`;
+        blob.style.width = `${(st.bw + stretch).toFixed(1)}px`;
+      } else st.bo += (0 - st.bo) * 0.2;
+      blob.style.opacity = st.bo.toFixed(3);
+      if (glow) {
+        gx += (gtx - gx) * 0.25; gy += (gty - gy) * 0.25;
+        glow.style.transform = `translate(${gx.toFixed(1)}px, ${gy.toFixed(1)}px) translate(-50%, -50%)`;
+      }
+      requestAnimationFrame(navFrame);
+    })();
+  }
 
   // seção atual marcada no menu e no guia
   const links = [...document.querySelectorAll('.menu a, .guide a')];
