@@ -258,9 +258,14 @@
   #sphere:focus-visible { box-shadow: 0 0 0 2px var(--orange); }
   #sphere.grabbing { cursor: grabbing; }
   #sphere .core {
-    position: absolute; left: 50%; top: 50%; width: 62%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
-    background: radial-gradient(circle at 38% 32%, rgba(255,212,168,.20), rgba(152,139,208,.10) 45%, transparent 70%);
+    position: absolute; left: 50%; top: 50%; width: 76%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
+    background: radial-gradient(circle, transparent 74%, rgba(124,92,255,.42) 79%, rgba(255,120,200,.16) 87%, transparent 100%);
     pointer-events: none;
+  }
+  /* planeta: desenhado no canvas, fica entre as tecnologias de trás e as da frente */
+  #sphere .planet {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: 50%;
+    z-index: 100; pointer-events: none; filter: drop-shadow(0 18px 40px rgba(7,8,16,.65));
   }
   #sphere .ring {
     position: absolute; left: 50%; top: 50%; width: 88%; aspect-ratio: 1; border-radius: 50%;
@@ -270,13 +275,30 @@
   #sphere .ring.r2 { width: 76%; border-color: rgba(255,173,54,.22); transform: translate(-50%, -50%) rotateY(68deg) rotateX(14deg) rotateZ(var(--r2, 0deg)); }
   #sphere .chip {
     position: absolute; left: 50%; top: 50%; white-space: nowrap;
-    font: 700 1.15rem/1 var(--font-condensed); text-transform: uppercase; letter-spacing: .02em;
-    padding: 9px 16px; border-radius: 999px; border: 1px solid var(--border-hi); background: rgba(24,24,45,.88);
+    font: 700 1rem/1 var(--font-condensed); text-transform: uppercase; letter-spacing: .02em;
+    padding: 7px 13px 7px 11px; border-radius: 999px; border: 1px solid var(--border-hi); background: rgba(18,18,36,.9);
     will-change: transform, opacity, filter; transition: border-color .3s, color .3s, box-shadow .3s;
   }
   #sphere .chip.hot { border-color: rgba(255,173,54,.7); color: var(--cream); }
   #sphere .chip.is-hover { border-color: var(--orange); color: var(--orange); box-shadow: 0 0 24px rgba(255,173,54,.45); }
+  #sphere .chip::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px;
+    vertical-align: 1px; background: var(--dot, #fff); box-shadow: 0 0 6px var(--dot, #fff); }
+  #sphere .chip.is-cat { border-color: var(--dot); color: #fff; box-shadow: 0 0 18px color-mix(in srgb, var(--dot) 55%, transparent); }
   .sphere-hint { color: var(--lav-400); margin-top: 10px; text-align: center; }
+  @media (max-width: 600px) { #sphere { height: 380px; } #sphere .chip { font-size: .78rem; padding: 5px 9px 5px 8px; } #sphere .chip::before { width: 6px; height: 6px; margin-right: 5px; } }
+  /* legenda do mapa: filtra as tecnologias por categoria */
+  .sphere-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+  .sphere-legend button {
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 13px; border-radius: 999px; cursor: pointer;
+    font: 600 .86rem/1 "Albert Sans", system-ui, sans-serif; color: var(--lav-200, #ddd6ff);
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12);
+    -webkit-text-stroke: 0; text-shadow: none; transition: background .2s, border-color .2s, color .2s;
+  }
+  .sphere-legend button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 8px var(--dot); }
+  .sphere-legend button span { opacity: .55; font-weight: 700; }
+  .sphere-legend button:hover { background: rgba(255,255,255,.1); }
+  .sphere-legend button[aria-pressed="true"] { color: #fff; border-color: var(--dot); background: color-mix(in srgb, var(--dot) 18%, transparent); }
+  .sphere-legend button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
   .side h3 { font: 700 2rem/1 var(--font-condensed); text-transform: uppercase; }
   .side ul { list-style: none; margin-top: 18px; display: grid; gap: 12px; }
   .side li { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px 20px; font-size: .98rem; line-height: 1.4; color: var(--lav-300); transition: border-color .4s, transform .6s var(--ease-out); }
@@ -756,10 +778,11 @@
   <h2 class="reveal">Stack e projetos <span class="grad">paralelos</span></h2>
   <div class="stack-wrap">
     <div class="reveal">
-      <div id="sphere" tabindex="0" role="img" aria-label="Esfera de tecnologias: TypeScript, Node.js, NestJS, Next.js, PostgreSQL, Prisma, React, Tailwind, Docker, Jest, Python, Bitrix24, Figma, GitHub, Linux, Apps Script, REST, Claude Code. Use as setas para girar.">
-        <div class="core"></div><div class="ring"></div><div class="ring r2"></div>
+      <div id="sphere" tabindex="0" role="img" aria-label="Planeta de tecnologias. Use as setas para girar.">
+        <div class="core"></div><div class="ring"></div><div class="ring r2"></div><canvas class="planet" aria-hidden="true"></canvas>
       </div>
-      <div class="label sphere-hint">Arraste e solte para girar · setas no teclado</div>
+      <div class="sphere-legend" role="group" aria-label="Marcar tecnologias por categoria"></div>
+      <div class="label sphere-hint">Arraste para girar · clique numa categoria para marcar no planeta</div>
     </div>
     <div class="side reveal">
       <h3>Projetos paralelos</h3>
@@ -1165,20 +1188,175 @@
   });
 
   /* ======================= Esfera 3D com inércia ======================= */
-  const words = ['TypeScript', 'Node.js', 'NestJS', 'Next.js', 'PostgreSQL', 'Prisma', 'React', 'Tailwind', 'Docker', 'Jest',
-                 'Python', 'Bitrix24', 'Figma', 'GitHub', 'Linux', 'Apps Script', 'REST', 'Claude Code'];
-  const hot = new Set(['TypeScript', 'NestJS', 'Next.js', 'PostgreSQL']);
+  const CATS = {
+    lang:  { nome: 'Linguagens', cor: '#FFAD36' },
+    back:  { nome: 'Back-end', cor: '#FF6EC7' },
+    front: { nome: 'Front-end e design', cor: '#7FD3FF' },
+    dados: { nome: 'Dados e BI', cor: '#8BE28B' },
+    infra: { nome: 'Infra e testes', cor: '#C9B8FF' },
+    ia:    { nome: 'IA e automação', cor: '#FFE36E' },
+  };
+  const techs = [
+    ['TypeScript', 'lang'], ['JavaScript', 'lang'], ['Python', 'lang'], ['SQL', 'lang'], ['HTML e CSS', 'lang'],
+    ['Node.js', 'back'], ['NestJS', 'back'], ['Prisma', 'back'], ['PostgreSQL', 'back'], ['MySQL', 'back'], ['APIs REST', 'back'], ['NF-e e XML', 'back'],
+    ['Next.js', 'front'], ['React', 'front'], ['Tailwind', 'front'], ['ECharts', 'front'], ['Figma', 'front'],
+    ['Power BI', 'dados'], ['Pandas', 'dados'], ['DuckDB', 'dados'], ['Google Sheets', 'dados'],
+    ['Docker', 'infra'], ['Linux', 'infra'], ['Git e GitHub', 'infra'], ['GitHub Actions', 'infra'], ['Jest', 'infra'], ['Turborepo', 'infra'], ['Redes', 'infra'],
+    ['Claude Code', 'ia'], ['Claude API', 'ia'], ['Agentes de IA', 'ia'], ['MCP', 'ia'], ['Apps Script', 'ia'], ['Bitrix24', 'ia'],
+  ];
+  const words = techs.map((x) => x[0]);
+  const hot = new Set(['TypeScript', 'NestJS', 'Next.js', 'PostgreSQL', 'Python', 'Claude Code']);
   const sphere = document.getElementById('sphere');
+  sphere.setAttribute('aria-label', `Planeta de tecnologias: ${words.join(', ')}. Use as setas para girar.`);
   const rings = sphere.querySelectorAll('.ring');
   const golden = Math.PI * (3 - Math.sqrt(5));
   const pts = words.map((w, i) => {
     const el = document.createElement('span');
     el.className = 'chip' + (hot.has(w) ? ' hot' : '');
     el.textContent = w;
+    const cat = techs[i][1];
+    el.style.setProperty('--dot', CATS[cat].cor);
     sphere.appendChild(el);
     const y = 1 - (i + 0.5) / words.length * 2, rad = Math.sqrt(1 - y * y), th = golden * i;
-    return { el, bx: Math.cos(th) * rad, by: y, bz: Math.sin(th) * rad };
+    return { el, cat, bx: Math.cos(th) * rad, by: y, bz: Math.sin(th) * rad };
   });
+
+  // legenda: marca no planeta as tecnologias de uma categoria
+  let activeCat = null;
+  const legend = document.querySelector('.sphere-legend');
+  Object.entries(CATS).forEach(([key, c]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.style.setProperty('--dot', c.cor);
+    b.innerHTML = `${c.nome} <span>${techs.filter((x) => x[1] === key).length}</span>`;
+    b.addEventListener('click', () => {
+      activeCat = activeCat === key ? null : key;
+      legend.querySelectorAll('button').forEach((o) => o.setAttribute('aria-pressed', String(o === b && activeCat === key)));
+      pts.forEach((p) => p.el.classList.toggle('is-cat', p.cat === activeCat));
+      renderSphere(); startSphere();
+    });
+    legend.appendChild(b);
+  });
+
+  /* ---------- Planeta: ilhas, praias, cidades e relevo (mapa estilizado, gerado no navegador) ---------- */
+  const planet = sphere.querySelector('.planet');
+  const pctx = planet.getContext('2d');
+  const TW = 512, TH = 256;
+  let tex = null, texPending = false, PN = 0, pImg = null, pIn = null, pVX, pVY, pVZ, pLam, pRim, pSpec, pAlpha, pElev, pCol;
+  function buildTexture() {
+    let s = 20261212;
+    const rnd = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
+    const perm = new Uint8Array(512), base = [...Array(256).keys()];
+    for (let i = 255; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [base[i], base[j]] = [base[j], base[i]]; }
+    for (let i = 0; i < 512; i++) perm[i] = base[i & 255];
+    const val = new Float32Array(256).map(() => rnd());
+    const fade = (x) => x * x * (3 - 2 * x);
+    const h3 = (x, y, z) => val[perm[perm[perm[x & 255] + (y & 255)] + (z & 255)]];
+    function noise(x, y, z) {
+      const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+      const u = fade(x - xi), v = fade(y - yi), w = fade(z - zi);
+      const l = (a, b, k) => a + (b - a) * k;
+      return l(l(l(h3(xi, yi, zi), h3(xi + 1, yi, zi), u), l(h3(xi, yi + 1, zi), h3(xi + 1, yi + 1, zi), u), v),
+               l(l(h3(xi, yi, zi + 1), h3(xi + 1, yi, zi + 1), u), l(h3(xi, yi + 1, zi + 1), h3(xi + 1, yi + 1, zi + 1), u), v), w);
+    }
+    function fbm(x, y, z, oct) { let a = 0.5, f = 1, sum = 0, n = 0; for (let o = 0; o < oct; o++) { sum += a * noise(x * f, y * f, z * f); n += a; a *= 0.5; f *= 2.03; } return sum / n; }
+    const H = new Float32Array(TW * TH), U = new Float32Array(TW * TH);
+    for (let j = 0; j < TH; j++) {
+      const lat = (j + 0.5) / TH * Math.PI - Math.PI / 2, cl = Math.cos(lat), sl = Math.sin(lat);
+      for (let i = 0; i < TW; i++) {
+        const lon = (i + 0.5) / TW * Math.PI * 2 - Math.PI;
+        const x = Math.cos(lon) * cl, y = sl, z = Math.sin(lon) * cl;
+        const c = fbm(x * 1.7 + 11, y * 1.7 + 3, z * 1.7 - 7, 5);
+        const d = fbm(x * 6 - 5, y * 6 + 9, z * 6 + 2, 3);
+        H[j * TW + i] = Math.min(1, Math.max(0, 0.5 + (c - 0.5) * 2.4 + (d - 0.5) * 0.35));
+        U[j * TW + i] = fbm(x * 3.2 + 40, y * 3.2 - 21, z * 3.2 + 8, 3);
+      }
+    }
+    tex = { H, U };
+  }
+  function setupPlanet() {
+    const css = Math.round(Math.min(sphere.clientWidth, sphere.clientHeight) * 0.6);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const N = Math.max(120, Math.min(Math.round(css * dpr), finePointer ? 380 : 280));
+    planet.style.width = planet.style.height = css + 'px';
+    if (N === PN) return;
+    PN = N; planet.width = planet.height = N;
+    pImg = pctx.createImageData(N, N);
+    const L = [-0.55, -0.62, 0.56], ln = Math.hypot(...L); L[0] /= ln; L[1] /= ln; L[2] /= ln;
+    const Hh = [L[0], L[1], L[2] + 1], hn = Math.hypot(...Hh);
+    const idx = [];
+    pVX = new Float32Array(N * N); pVY = new Float32Array(N * N); pVZ = new Float32Array(N * N);
+    pLam = new Float32Array(N * N); pRim = new Float32Array(N * N); pSpec = new Float32Array(N * N); pAlpha = new Float32Array(N * N);
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const sx = (i + 0.5) / N * 2 - 1, sy = (j + 0.5) / N * 2 - 1, r2 = sx * sx + sy * sy, r = Math.sqrt(r2);
+      const a = Math.min(1, Math.max(0, (1 - r) * N * 0.5 + 0.5));
+      if (a <= 0) continue;
+      const k = j * N + i, nz = Math.sqrt(Math.max(0, 1 - r2));
+      idx.push(k); pVX[k] = sx; pVY[k] = sy; pVZ[k] = nz; pAlpha[k] = a;
+      const lam = Math.max(0, sx * L[0] + sy * L[1] + nz * L[2]);
+      pLam[k] = 0.32 + 0.85 * lam;
+      pRim[k] = Math.pow(1 - nz, 3);
+      pSpec[k] = Math.pow(Math.max(0, (sx * Hh[0] + sy * Hh[1] + nz * Hh[2]) / hn), 60);
+    }
+    pIn = Int32Array.from(idx);
+    pElev = new Float32Array(N * N); pCol = new Float32Array(N * N * 3);
+  }
+  new ResizeObserver(setupPlanet).observe(sphere);
+  const TAU = Math.PI * 2;
+  function drawPlanet() {
+    if (!tex) {
+      if (!texPending) { texPending = true; (window.requestIdleCallback || setTimeout)(() => { buildTexture(); drawPlanet(); }); }
+      return;
+    }
+    if (!PN) setupPlanet();
+    const N = PN, { H, U } = tex, data = pImg.data, E = pElev, C = pCol;
+    for (let n = 0; n < pIn.length; n++) {
+      const k = pIn[n], vx = pVX[k], vy = pVY[k], vz = pVZ[k];
+      const wx = M[0] * vx + M[3] * vy + M[6] * vz, wy = M[1] * vx + M[4] * vy + M[7] * vz, wz = M[2] * vx + M[5] * vy + M[8] * vz;
+      let u = (Math.atan2(wz, wx) / TAU + 0.5) * TW - 0.5, v = (Math.asin(Math.max(-1, Math.min(1, wy))) / Math.PI + 0.5) * TH - 0.5;
+      if (v < 0) v = 0; else if (v > TH - 1.001) v = TH - 1.001;
+      const i0 = Math.floor(u), j0 = Math.floor(v), fu = u - i0, fv = v - j0;
+      const a0 = ((i0 % TW) + TW) % TW, a1 = (a0 + 1) % TW, r0 = j0 * TW, r1 = r0 + TW;
+      const h = (H[r0 + a0] * (1 - fu) + H[r0 + a1] * fu) * (1 - fv) + (H[r1 + a0] * (1 - fu) + H[r1 + a1] * fu) * fv;
+      const ur = (U[r0 + a0] * (1 - fu) + U[r0 + a1] * fu) * (1 - fv) + (U[r1 + a0] * (1 - fu) + U[r1 + a1] * fu) * fv;
+      let R, G, B, e, water = 0;
+      if (h < 0.48) {                                   // mar: fundo → raso
+        const q = Math.max(0, (h - 0.2) / 0.28);
+        R = 34 + q * 52; G = 146 + q * 66; B = 188 + q * 28; e = 0.5; water = 1;
+      } else if (h < 0.52) {                            // recife claro em volta das ilhas
+        R = 132; G = 228; B = 222; e = 0.5; water = 1;
+      } else if (h < 0.555) {                           // praia
+        R = 242; G = 214; B = 140; e = 0.6;
+      } else if (ur > 0.56 && h < 0.74) {               // cidade: quadras e ruas
+        const gu = u / 3.2, gv = v / 3.2, cu = Math.floor(gu), cv = Math.floor(gv), xu = gu - cu, xv = gv - cv;
+        const avenida = (cu % 6 === 0 && xu < 0.45) || (cv % 5 === 0 && xv < 0.45);
+        if (avenida) { R = 250; G = 240; B = 205; e = 0.62; }
+        else if (xu < 0.24 || xv < 0.24) { R = 232; G = 235; B = 242; e = 0.62; }
+        else { const z = (((cu * 73856093) ^ (cv * 19349663)) >>> 0) % 4; R = 176 + z * 9; G = 182 + z * 9; B = 198 + z * 7; e = 0.68 + z * 0.01; }
+      } else {                                          // mata e morro
+        const q = Math.min(1, (h - 0.555) / 0.3);
+        R = 124 - q * 50; G = 196 - q * 46; B = 112 - q * 22; e = 0.62 + (h - 0.555) * 0.9;
+      }
+      E[k] = e;
+      const lam = pLam[k];
+      C[k * 3] = R * lam + water * pSpec[k] * 150; C[k * 3 + 1] = G * lam + water * pSpec[k] * 150; C[k * 3 + 2] = B * lam + water * pSpec[k] * 150;
+    }
+    // relevo: ilumina a borda virada para a luz (cima-esquerda) e projeta sombra para baixo-direita
+    const d1 = 2 * (N + 1), d2 = 3 * (N + 1), d3 = 5 * (N + 1);
+    for (let n = 0; n < pIn.length; n++) {
+      const k = pIn[n], e = E[k];
+      const q1 = k - d1 >= 0 ? E[k - d1] : e;
+      let shade = 1 + (e - q1) * 3.2;
+      const q2 = k - d2 >= 0 ? E[k - d2] : e, q3 = k - d3 >= 0 ? E[k - d3] : e;
+      if (Math.max(q2, q3) - e > 0.03) shade *= 0.78;
+      const rim = pRim[k], o = k * 4;
+      // borda: atmosfera roxa/rosa da paleta do site
+      data[o] = Math.min(255, C[k * 3] * shade * (1 - rim * 0.5) + rim * 150);
+      data[o + 1] = Math.min(255, C[k * 3 + 1] * shade * (1 - rim * 0.5) + rim * 95);
+      data[o + 2] = Math.min(255, C[k * 3 + 2] * shade * (1 - rim * 0.5) + rim * 255);
+      data[o + 3] = pAlpha[k] * 255;
+    }
+    pctx.putImageData(pImg, 0, 0);
+  }
 
   // Rotação guardada como matriz 3x3 (sem acumular erro de ângulos de Euler)
   let M = [1, 0, 0, 0, 1, 0, 0, 0, 1];
@@ -1279,12 +1457,14 @@
       const scale = persp * 0.82 * (isHover ? 1.18 : 1);
       let opacity = 0.22 + depth * 0.78;
       if (hovered && !isHover) opacity *= 0.5;
+      if (activeCat && p.cat !== activeCat) opacity *= 0.2;
       const blur = z < -0.1 ? (-z - 0.1) * 2.2 : 0;     // profundidade de campo
       p.el.style.transform = `translate3d(${(x * R * persp).toFixed(2)}px, ${(y * R * persp).toFixed(2)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(4)})`;
       p.el.style.opacity = opacity.toFixed(3);
       p.el.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : 'none';
       p.el.style.zIndex = String(isHover ? 300 : Math.round(depth * 200));
     }
+    drawPlanet();
   }
 
   function sphereLoop(now) {
